@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sound Detection & Monitoring System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+
+        .header-text h1 {
+            font-size: 28px;
+            color: #1a202c;
+            margin-bottom: 5px;
+        }
+
+        .header-text p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 968px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            font-size: 22px;
+            color: #1a202c;
+            margin-bottom: 25px;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #2d3748;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Classification Display */
+        .classification-display {
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px solid;
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .classification-display.safe {
+            background: #f0fdf4;
+            border-color: #86efac;
+        }
+
+        .classification-display.moderate {
+            background: #fefce8;
+            border-color: #fde047;
+        }
+
+        .classification-display.harmful {
+            background: #fef2f2;
+            border-color: #fca5a5;
+        }
+
+        .classification-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .classification-icon {
+            font-size: 48px;
+        }
+
+        .classification-text h3 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .classification-text p {
+            font-size: 16px;
+            color: #4b5563;
+        }
+
+        .classification-display.safe h3 { color: #15803d; }
+        .classification-display.moderate h3 { color: #a16207; }
+        .classification-display.harmful h3 { color: #b91c1c; }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 14px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn.success {
+            background: #22c55e;
+        }
+
+        /* Report History */
+        .report-history {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .report-empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+
+        .report-empty-icon {
+            font-size: 64px;
+            margin-bottom: 15px;
+        }
+
+        .report-empty p {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .report-empty small {
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+
+        .report-item {
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: box-shadow 0.3s;
+        }
+
+        .report-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .report-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .report-db {
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+        }
+
+        .report-db-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a202c;
+        }
+
+        .report-db-unit {
+            font-size: 16px;
+            color: #718096;
+        }
+
+        .report-badge {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 2px solid;
+        }
+
+        .report-badge.safe {
+            background: #dcfce7;
+            color: #15803d;
+            border-color: #86efac;
+        }
+
+        .report-badge.moderate {
+            background: #fef9c3;
+            color: #a16207;
+            border-color: #fde047;
+        }
+
+        .report-badge.harmful {
+            background: #fee2e2;
+            color: #b91c1c;
+            border-color: #fca5a5;
+        }
+
+        .report-detail {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            color: #4b5563;
+            font-size: 14px;
+        }
+
+        .report-notes {
+            background: #f9fafb;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 12px;
+            font-size: 14px;
+            color: #4b5563;
+        }
+
+        .report-status {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 13px;
+            color: #22c55e;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Info Section */
+        .info-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-section h2 {
+            font-size: 22px;
+            color: #1a202c;
+            margin-bottom: 20px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .info-card {
+            border-left: 4px solid;
+            padding-left: 15px;
+        }
+
+        .info-card.safe { border-color: #22c55e; }
+        .info-card.moderate { border-color: #eab308; }
+        .info-card.harmful { border-color: #ef4444; }
+
+        .info-card h3 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .info-card.safe h3 { color: #15803d; }
+        .info-card.moderate h3 { color: #a16207; }
+        .info-card.harmful h3 { color: #b91c1c; }
+
+        .info-card .range {
+            color: #4b5563;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .info-card .description {
+            color: #6b7280;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div class="header-icon">🔊</div>
+                <div class="header-text">
+                    <h1>Sound Detection & Monitoring System</h1>
+                    <p>Monitor and report noise pollution to authorities</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Sound Classifier Form -->
+            <div class="card">
+                <h2>Report Noise Level</h2>
+                <form id="soundForm">
+                    <div class="form-group">
+                        <label for="decibels">Sound Level (dB)</label>
+                        <input 
+                            type="number" 
+                            id="decibels" 
+                            placeholder="Enter decibel value" 
+                            step="0.1" 
+                            min="0" 
+                            required
+                        >
+                    </div>
+
+                    <div id="classificationDisplay" class="classification-display">
+                        <div class="classification-content">
+                            <div class="classification-icon" id="classificationIcon"></div>
+                            <div class="classification-text">
+                                <h3 id="classificationTitle"></h3>
+                                <p id="classificationValue"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input 
+                            type="text" 
+                            id="location" 
+                            placeholder="e.g., Main Street, Industrial Area" 
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notes">Additional Notes (Optional)</label>
+                        <textarea 
+                            id="notes" 
+                            placeholder="Describe the noise source, time of day, etc."
+                        ></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <span>📤</span>
+                        <span id="btnText">Submit Report to Government</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Report History -->
+            <div class="card">
+                <h2>📊 Recent Reports</h2>
+                <div class="report-history" id="reportHistory">
+                    <div class="report-empty">
+                        <div class="report-empty-icon">📋</div>
+                        <p>No reports submitted yet</p>
+                        <small>Submit a noise level report to get started</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Section -->
+        <div class="info-section">
+            <h2>Noise Level Classification</h2>
+            <div class="info-grid">
+                <div class="info-card safe">
+                    <h3>Safe</h3>
+                    <p class="range">Below 60 dB</p>
+                    <p class="description">Normal conversation level, comfortable for extended periods</p>
+                </div>
+                <div class="info-card moderate">
+                    <h3>Moderate</h3>
+                    <p class="range">60 - 80 dB</p>
+                    <p class="description">May cause discomfort, monitor exposure duration</p>
+                </div>
+                <div class="info-card harmful">
+                    <h3>Harmful</h3>
+                    <p class="range">Above 80 dB</p>
+                    <p class="description">Prolonged exposure can cause hearing damage</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        let reports = [];
+
+        // DOM Elements
+        const soundForm = document.getElementById('soundForm');
+        const decibelsInput = document.getElementById('decibels');
+        const locationInput = document.getElementById('location');
+        const notesInput = document.getElementById('notes');
+        const classificationDisplay = document.getElementById('classificationDisplay');
+        const classificationIcon = document.getElementById('classificationIcon');
+        const classificationTitle = document.getElementById('classificationTitle');
+        const classificationValue = document.getElementById('classificationValue');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const reportHistory = document.getElementById('reportHistory');
+
+        // Classification function
+        function classifySound(db) {
+            if (db < 60) return 'safe';
+            if (db <= 80) return 'moderate';
+            return 'harmful';
+        }
+
+        // Update classification display
+        function updateClassification() {
+            const db = parseFloat(decibelsInput.value);
+            
+            if (isNaN(db) || db < 0) {
+                classificationDisplay.style.display = 'none';
+                return;
+            }
+
+            const classification = classifySound(db);
+            classificationDisplay.style.display = 'block';
+            classificationDisplay.className = `classification-display ${classification}`;
+
+            // Set icon and text based on classification
+            const configs = {
+                safe: { icon: '✅', title: 'Safe Level' },
+                moderate: { icon: '⚠️', title: 'Moderate Level' },
+                harmful: { icon: '🚨', title: 'Harmful Level' }
+            };
+
+            const config = configs[classification];
+            classificationIcon.textContent = config.icon;
+            classificationTitle.textContent = config.title;
+            classificationValue.textContent = `${db.toFixed(1)} dB`;
+        }
+
+        // Listen for decibel input changes
+        decibelsInput.addEventListener('input', updateClassification);
+
+        // Format date and time
+        function formatDateTime(date) {
+            const options = { 
+                month: 'short', 
+                day: 'numeric', 
+                year: 'numeric',
+                hour: 'numeric',
+                minute: 'numeric',
+                hour12: true
+            };
+            return new Intl.DateTimeFormat('en-US', options).format(date);
+        }
+
+        // Render reports
+        function renderReports() {
+            if (reports.length === 0) {
+                reportHistory.innerHTML = `
+                    <div class="report-empty">
+                        <div class="report-empty-icon">📋</div>
+                        <p>No reports submitted yet</p>
+                        <small>Submit a noise level report to get started</small>
+                    </div>
+                `;
+                return;
+            }
+
+            reportHistory.innerHTML = reports.map(report => `
+                <div class="report-item">
+                    <div class="report-header">
+                        <div class="report-db">
+                            <span class="report-db-value">${report.decibels.toFixed(1)}</span>
+                            <span class="report-db-unit">dB</span>
+                        </div>
+                        <span class="report-badge ${report.classification}">
+                            ${report.classification.charAt(0).toUpperCase() + report.classification.slice(1)}
+                        </span>
+                    </div>
+                    <div class="report-detail">
+                        <span>📍</span>
+                        <span>${report.location}</span>
+                    </div>
+                    <div class="report-detail">
+                        <span>🕐</span>
+                        <span>${formatDateTime(report.timestamp)}</span>
+                    </div>
+                    ${report.notes ? `
+                        <div class="report-notes">
+                            ${report.notes}
+                        </div>
+                    ` : ''}
+                    <div class="report-status">
+                        <div class="status-dot"></div>
+                        <span>Reported to Government Authorities</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Handle form submission
+        soundForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const db = parseFloat(decibelsInput.value);
+            const location = locationInput.value.trim();
+            const notes = notesInput.value.trim();
+
+            if (isNaN(db) || db < 0) {
+                alert('Please enter a valid decibel value');
+                return;
+            }
+
+            if (!location) {
+                alert('Please enter a location');
+                return;
+            }
+
+            // Create new report
+            const report = {
+                id: Date.now().toString(),
+                decibels: db,
+                classification: classifySound(db),
+                location: location,
+                notes: notes,
+                timestamp: new Date()
+            };
+
+            // Add to reports array (newest first)
+            reports.unshift(report);
+
+            // Update UI
+            submitBtn.classList.add('success');
+            btnText.textContent = 'Report Sent to Authorities';
+            submitBtn.querySelector('span:first-child').textContent = '✅';
+
+            // Reset form after delay
+            setTimeout(() => {
+                soundForm.reset();
+                classificationDisplay.style.display = 'none';
+                submitBtn.classList.remove('success');
+                btnText.textContent = 'Submit Report to Government';
+                submitBtn.querySelector('span:first-child').textContent = '📤';
+            }, 2000);
+
+            // Render updated reports
+            renderReports();
+
+            // Simulate sending to government (in real app, this would be an API call)
+            console.log('Report sent to government:', report);
+        });
+
+        // Initial render
+        renderReports();
+    </script>
+</body>
+</html>
